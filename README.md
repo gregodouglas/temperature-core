@@ -94,4 +94,4 @@ const softBallAdjusted = adjustTemperature(240, "fahrenheit", "sugarStage", { el
 
 ## Contributing
 
-- See `AGENTS.md` for contributor guidelines and project practices.
+- See `CONTRIBUTING.md` for contributor guidelines and project practices.
