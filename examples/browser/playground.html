@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temperature Playground</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0b1221;
+      --panel: #111827;
+      --border: #1f2937;
+      --text: #e2e8f0;
+      --muted: #cbd5e1;
+      --card: #0b1221;
+      --accent: #22d3ee;
+      --input: #0b1221;
+      --focus: #f97316;
+    }
+    body[data-theme="light"] {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #1f2937;
+      --card: #ffffff;
+      --accent: #0ea5e9;
+      --input: #ffffff;
+      --focus: #c026d3;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 720px;
+      margin: 32px auto;
+      padding: 0 16px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    h1 { margin-bottom: 8px; }
+    p { color: var(--muted); }
+    .panel {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-top: 16px;
+    }
+    label { display: block; margin-bottom: 8px; font-weight: 700; color: var(--text); }
+    input, select {
+      background: var(--input);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      width: 100%;
+      font-size: 16px;
+    }
+    input:focus, select:focus {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      border-color: var(--focus);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+    .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 12px; }
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .card h3 { margin: 0 0 4px 0; font-size: 14px; color: var(--muted); }
+    .value { font-size: 20px; font-weight: 800; color: var(--text); }
+    footer { margin-top: 16px; font-size: 12px; color: var(--muted); }
+    .controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; align-items: end; }
+    .theme-row { display: flex; gap: 8px; align-items: center; }
+    .theme-row select { max-width: 180px; }
+  </style>
+</head>
+<body>
+  <h1>Temperature Playground</h1>
+  <p>Built from <code>temperature-core</code>. Run <code>npm run build</code>, then open this file locally.</p>
+
+  <div class="panel" aria-labelledby="controls-title">
+    <h2 id="controls-title" style="margin:0 0 8px 0;">Controls</h2>
+    <div class="controls">
+      <label>
+        Value
+        <input id="value" type="number" value="350" step="0.01" aria-describedby="value-help" />
+      </label>
+      <label>
+        Unit
+        <select id="unit" aria-label="Input unit">
+          <option value="fahrenheit">Fahrenheit</option>
+          <option value="celsius">Celsius</option>
+          <option value="kelvin">Kelvin</option>
+          <option value="rankine">Rankine</option>
+        </select>
+      </label>
+      <label>
+        Decimals
+        <input id="decimals" type="number" value="3" min="0" max="6" aria-label="Decimal places" />
+      </label>
+    </div>
+    <div class="theme-row" style="margin-top:12px;">
+      <label for="theme" style="margin:0;">Theme</label>
+      <select id="theme" aria-label="Theme">
+        <option value="dark">Dark (high contrast)</option>
+        <option value="light">Light (high contrast)</option>
+      </select>
+    </div>
+    <p id="value-help" style="margin:8px 0 0 0;">All fields support keyboard input; focus outlines are high contrast for accessibility.</p>
+  </div>
+
+  <div class="results" id="results" aria-live="polite"></div>
+
+  <footer>Units: Celsius, Fahrenheit, Kelvin, Rankine. Aliases allowed in API (c/f/k/r).</footer>
+
+  <script type="module">
+    import { Temperature } from "../../dist/index.mjs";
+
+    const units = ["celsius", "fahrenheit", "kelvin", "rankine"];
+    const resultsEl = document.getElementById("results");
+    const valueEl = document.getElementById("value");
+    const unitEl = document.getElementById("unit");
+    const decimalsEl = document.getElementById("decimals");
+    const themeEl = document.getElementById("theme");
+
+    function applyTheme(theme) {
+      document.body.setAttribute("data-theme", theme);
+    }
+
+    function render() {
+      const raw = Number(valueEl.value);
+      const unit = unitEl.value;
+      const decimals = Math.max(0, Math.min(6, Number(decimalsEl.value) || 0));
+      let temp;
+      try {
+        temp = Temperature.fromUnit(raw, unit);
+      } catch (err) {
+        resultsEl.innerHTML = `<div class="card"><h3>Error</h3><div class="value">${err}</div></div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = units
+        .map((u) => {
+          const formatted = temp.format({
+            unit: u,
+            unitLabel: "symbol",
+            decimals,
+            trailingZeros: decimals > 0
+          });
+          return `<div class="card"><h3>${u}</h3><div class="value">${formatted}</div></div>`;
+        })
+        .join("");
+    }
+
+    [valueEl, unitEl, decimalsEl].forEach((el) => el.addEventListener("input", render));
+    themeEl.addEventListener("change", (e) => applyTheme(e.target.value));
+
+    applyTheme(themeEl.value);
+    render();
+  </script>
+</body>
+</html>

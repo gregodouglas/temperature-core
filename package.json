@@ -1,0 +1,48 @@
+{
+  "name": "temperature-core",
+  "version": "0.0.1",
+  "description": "TypeScript temperature utility library with immutable value object and tree-shakeable functions.",
+  "license": "MIT",
+  "main": "dist/index.cjs",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./overlays/cooking": {
+      "types": "./dist/overlays/cooking.d.ts",
+      "import": "./dist/overlays/cooking.mjs",
+      "require": "./dist/overlays/cooking.cjs"
+    },
+    "./overlays/engineering": {
+      "types": "./dist/overlays/engineering.d.ts",
+      "import": "./dist/overlays/engineering.mjs",
+      "require": "./dist/overlays/engineering.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "playground": "node examples/browser/serve.js",
+    "lint": "eslint \"src/**/*.{ts,tsx,js,jsx}\"",
+    "format": "prettier -w .",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^6.12.0",
+    "@typescript-eslint/parser": "^6.12.0",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.0.0",
+    "prettier": "^3.1.0",
+    "tsup": "^7.2.0",
+    "typescript": "^5.3.3",
+    "vitest": "^0.34.6"
+  }
+}

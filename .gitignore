@@ -1,0 +1,11 @@
+AGENTS.md
+node_modules
+dist
+.DS_Store
+*.tsbuildinfo
+npm-debug.log*
+.env
+.env.*
+coverage
+decisions/
+examples/cookbook/
